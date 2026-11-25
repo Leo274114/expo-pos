@@ -46,7 +46,7 @@ async function icon(Comp, color) {
   });
 
   const I = {};
-  for (const [k, c] of Object.entries({ next: fa.FaRedoAlt, trend: fa.FaChartLine, toggle: fa.FaToggleOn, share: fa.FaShareAlt, device: fa.FaMobileAlt, tap: fa.FaHandPointer, users: fa.FaUsers, sync: fa.FaSyncAlt, chart: fa.FaChartBar, cards: fa.FaClone, coins: fa.FaCoins, grid: fa.FaTh, sliders: fa.FaSlidersH, lock: fa.FaShieldAlt, store: fa.FaStore }))
+  for (const [k, c] of Object.entries({ next: fa.FaRedoAlt, trend: fa.FaChartLine, toggle: fa.FaToggleOn, share: fa.FaShareAlt, device: fa.FaMobileAlt, tap: fa.FaHandPointer, users: fa.FaUsers, sync: fa.FaSyncAlt, chart: fa.FaChartBar, cards: fa.FaClone, coins: fa.FaCoins, grid: fa.FaTh, sliders: fa.FaSlidersH, lock: fa.FaShieldAlt, store: fa.FaStore, cal: fa.FaCalendarAlt, list: fa.FaListOl, truck: fa.FaTruck, wallet: fa.FaWallet, note: fa.FaStickyNote }))
     I[k] = await icon(c, '#FFFFFF');
   I.cash = await icon(fa.FaCashRegister, '#FFFFFF');
 
@@ -86,29 +86,30 @@ async function icon(Comp, color) {
   s.addText([
     { text: '為展場攤商做的收銀與庫存 App', options: { bold: true, breakLine: true } },
     { text: 'iPad、iPhone 開網址就能用，資料即時同步，不用付費', options: { breakLine: true } },
-    { text: '以下為 v0.22 實際 App 畫面（琥珀社咖啡莊園，示範資料）' },
+    { text: '以下為 v0.32 實際 App 畫面（琥珀社咖啡莊園，示範資料）' },
   ], { placeholder: 'body' });
   shot(s, 'phone_pos', 6.55, 0.45, 4.6, PHONE);
   shot(s, 'phone_pick1', 8.15, 0.85, 4.1, PHONE);
 
   // 2 overview
   pres.addSection({ title: '系統優點' });
-  s = feature('十三個讓攤位更好做生意的地方', 'store');
+  s = feature('十七個讓攤位更好做生意的地方', 'store');
   const ov = [
     ['device', '開網址就能用', '免安裝、免費'], ['tap', '點選不用打字', '逐層選規格'], ['users', '多客人同時結', '庫存就在按鈕上'],
     ['cash', '找零自動算', '還教你怎麼找'], ['chart', '收攤報表', '一眼看懂'],
     ['cards', '每筆一張卡片', '退換有紀錄'], ['coins', '零錢自動對帳', '算出應有現金'], ['grid', '一次建組合', '電腦勾選產生'],
     ['sliders', '功能可開關', '依攤位需求'], ['lock', '資料安全', '斷網也能用'],
     ['trend', '品項人氣曲線', '下次備貨參考'], ['toggle', '未開賣一點就賣', '不用回管理頁'], ['share', '展覽清單共用', '測試資料一鍵清'],
+    ['cal', '整個展期一次看', '四天營業額加總'], ['list', '品項數量與金額', '每包賣多少一目了然'], ['truck', '預購叫貨統計', '要補多少一眼看'], ['wallet', '非現金也對帳', '收攤順手記用量'],
   ];
   ov.forEach(([ic, h, d], i) => {
-    const col = i % 7, row = Math.floor(i / 7);
-    const x = 0.5 + col * 1.3, y = 1.35 + row * 1.9, w = 1.2, hh = 1.75;
+    const col = i % 6, row = Math.floor(i / 6);
+    const x = 0.5 + col * 1.52, y = 1.25 + row * 1.32, w = 1.42, hh = 1.22;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: hh, rectRadius: 0.1, fill: { color: C.background1 }, line: { color: 'F3C9A3', width: 0.75 }, objectName: '總覽卡 ' + h });
-    s.addShape(pres.shapes.OVAL, { x: x + (w - 0.55) / 2, y: y + 0.18, w: 0.55, h: 0.55, fill: { color: C.accent1 }, line: { color: C.accent1 }, objectName: '總覽圖示底 ' + h });
-    s.addImage({ data: I[ic], x: x + (w - 0.29) / 2, y: y + 0.31, w: 0.29, h: 0.29, objectName: '總覽圖示 ' + h });
-    s.addText([{ text: h, options: { bold: true, fontSize: 12, color: '3B2412', breakLine: true } }, { text: d, options: { fontSize: 10, color: '7A4A1E' } }],
-      { x: x + 0.08, y: y + 0.85, w: w - 0.16, h: 0.8, margin: 0, align: 'center', valign: 'middle', isTextBox: true });
+    s.addShape(pres.shapes.OVAL, { x: x + (w - 0.44) / 2, y: y + 0.1, w: 0.44, h: 0.44, fill: { color: C.accent1 }, line: { color: C.accent1 }, objectName: '總覽圖示底 ' + h });
+    s.addImage({ data: I[ic], x: x + (w - 0.23) / 2, y: y + 0.205, w: 0.23, h: 0.23, objectName: '總覽圖示 ' + h });
+    s.addText([{ text: h, options: { bold: true, fontSize: 11.5, color: '3B2412', breakLine: true } }, { text: d, options: { fontSize: 9.5, color: '7A4A1E' } }],
+      { x: x + 0.06, y: y + 0.6, w: w - 0.12, h: 0.56, margin: 0, align: 'center', valign: 'middle', isTextBox: true });
   });
 
   // 3 devices
@@ -164,7 +165,7 @@ async function icon(Comp, color) {
   s = feature('6. 每筆交易一張卡片，退換貨有紀錄', 'cards');
   shot(s, 'ipad_orders', 0.6, 1.3, 3.75, IPAD);
   explain(s, 4.2, 5.3, '依日期與類型篩選，找單很快', [
-    ['卡片寫明時間、品項、付款方式', '#78 16:17 LINE Pay $1,980，滿額活動也標出來'],
+    ['卡片寫明時間、品項、付款方式', '例：#83 16:32 現金 收 $500 找 $460；滿額活動也標出來'],
     ['打錯單按「作廢」', '卡片變灰保留，庫存自動回補'],
     ['客人退換按「退換貨」', '整單折扣按比例分攤，兩張單互相連結'],
   ]);
@@ -203,7 +204,7 @@ async function icon(Comp, color) {
     ['一個 Google 帳號一個攤位', '只能讀寫自己的資料，朋友的攤位互不影響'],
     ['斷網照常結帳', '上方顯示離線中，恢復連線自動同步'],
     ['管理者只看銷售統計', '讀不到庫存與宅配收件資料，也不提供給他人'],
-    ['下載 Excel、備份到 Google 雲端', '13 個工作表；也能存成自己雲端硬碟裡的試算表'],
+    ['下載 Excel、備份到 Google 雲端', '15 個工作表；也能存成自己雲端硬碟裡的試算表'],
   ];
   pv.forEach(([h, d], i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -220,7 +221,7 @@ async function icon(Comp, color) {
   shot(s, 'ipad_analysis', 0.6, 1.3, 3.75, IPAD);
   explain(s, 4.2, 5.3, '品種＋處理法一條線，重量換算公克比較', [
     ['「從開賣起算」最公平', '晚開賣的品項也能和早上就賣的比'],
-    ['表格列出每小時賣幾公克', '藝伎日曬 13:00 才開賣，每小時 308 g 最快'],
+    ['表格列出每小時賣幾公克', '晚開賣的品項照樣能公平比較；也能選整個展期看'],
     ['完售時間直接標在線上', '下次參展照這個備貨'],
   ]);
 
@@ -243,7 +244,43 @@ async function icon(Comp, color) {
     ['初始庫存、商品、價格都保留', '開始日當天以後的資料不會被刪'],
   ]);
 
-  // 14 展後資料
+  // 14 整個展期
+  s = feature('14. 整個展期一次看：四天營業額加總', 'cal');
+  shot(s, 'ipad_summary_all', 0.6, 1.3, 3.75, IPAD);
+  explain(s, 4.2, 5.3, '總結頁日期選「整個展期」', [
+    ['展期總營業額、現金、LINE Pay、筆數', '不用自己把四天加起來'],
+    ['每天營業額表與合計', '哪一天最好賣，一張表就看到'],
+    ['每小時營業額四天加總', '尖峰時段多排人手、先備零錢'],
+  ]);
+
+  // 15 品項數量與金額
+  s = feature('15. 每個品項賣了幾包、收了多少錢', 'list');
+  shot(s, 'ipad_an_totals', 0.6, 1.3, 3.75, IPAD);
+  explain(s, 4.2, 5.3, '分析頁最下方：整個展期品項數量與金額', [
+    ['重量分開列', '例：SL-34・水洗・1/2磅 25 包 $25,000'],
+    ['依類別小計，最後有合計', '濾掛、茶、苦茶油也都列出來'],
+    ['可依金額高到低排', '主力商品一眼看出來，下次照著備貨'],
+  ]);
+
+  // 16 預購統計
+  s = feature('16. 預購要叫多少貨，一眼看完', 'truck');
+  shot(s, 'ipad_pretally', 0.6, 1.3, 3.75, IPAD);
+  explain(s, 4.2, 5.3, '預購單上方自動加總所有預購單', [
+    ['每個品項要幾包、幾張單訂', '不用一張一張翻'],
+    ['跟著分頁：未出貨就是還要準備的', '「全部」不含已取消的單'],
+    ['收件資料之後可補填', '沒填的欄位以橘字提醒'],
+  ]);
+
+  // 17 非現金對帳與用量
+  s = feature('17. LINE Pay 也對帳，收攤順手記用量', 'wallet');
+  shot(s, 'ipad_linepay', 0.6, 1.3, 3.75, IPAD);
+  explain(s, 4.2, 5.3, '零錢頁一次做完收攤的事', [
+    ['LINE Pay 後台金額填進來比對', '相符打勾；不符可展開逐筆明細找'],
+    ['轉帳、刷卡也能對', '有開這兩種付款方式時各多一張'],
+    ['今天用了幾桶水', '收攤點算卡片下方直接填，可填小數一位'],
+  ]);
+
+  // 18 展後資料
   s = feature('加碼：展後資料，下次參展更好準備', 'next');
   const rows = [
     ['看哪個數字', '在哪裡', '下次怎麼用'],
@@ -251,15 +288,17 @@ async function icon(Comp, color) {
     ['耗材準備與剩餘', '管理 → 耗材', '試飲杯、濾紙、手提袋帶多少剛好'],
     ['完售紀錄', '總結、Excel', '開賣多久就賣完的品項，下次多帶'],
     ['品項銷售曲線', '分析', '比較品種＋處理法的人氣，決定主打與數量'],
-    ['整個展期各品項銷量', '總結、Excel', '照實際銷量配貨，少帶賣不動的'],
+    ['整個展期各品項數量與金額', '分析、Excel', '照實際銷量配貨，少帶賣不動的'],
     ['缺貨改預購的紀錄', '預購單', '客人想買卻沒貨的品項，下次補足'],
+    ['每天用了幾桶水', '管理 → 耗材', '波爾水、悅氏要訂幾桶，照每日用量準備'],
+    ['展場心得', '總結 → 心得', '人潮、客群、攤位位置、下次要改進的'],
     ['每小時營業額', '總結、Google 雲端', '尖峰時段多排人手、先補零錢'],
   ];
   s.addTable(rows.map((r, i) => r.map((c) => ({ text: c, options: i === 0
     ? { bold: true, color: 'FFFFFF', fill: { color: 'C85F0A' }, fontSize: 13, fontFace: FONT }
-    : { color: '3B2412', fill: { color: i % 2 ? 'FFFFFF' : 'FDEBDB' }, fontSize: 12.5, fontFace: FONT } }))),
-    { x: 0.5, y: 1.3, w: 9.0, colW: [2.3, 2.0, 4.7], border: { type: 'solid', pt: 0.5, color: 'F3C9A3' }, margin: [0.05, 0.1, 0.05, 0.1], valign: 'middle', objectName: '展後資料表' });
-  s.addText('每場展覽的 Excel 或雲端試算表都留著，跨展一比就知道哪裡可以更好。', { x: 0.5, y: 4.6, w: 9.0, h: 0.45, fontSize: 13, bold: true, color: C.accent2, margin: 0, valign: 'middle', isTextBox: true });
+    : { color: '3B2412', fill: { color: i % 2 ? 'FFFFFF' : 'FDEBDB' }, fontSize: 11.5, fontFace: FONT } }))),
+    { x: 0.5, y: 1.2, w: 9.0, colW: [2.3, 2.0, 4.7], border: { type: 'solid', pt: 0.5, color: 'F3C9A3' }, margin: [0.05, 0.1, 0.05, 0.1], valign: 'middle', objectName: '展後資料表' });
+  s.addText('每場展覽的 Excel 或雲端試算表都留著，跨展一比就知道哪裡可以更好。', { x: 0.5, y: 4.75, w: 9.0, h: 0.45, fontSize: 13, bold: true, color: C.accent2, margin: 0, valign: 'middle', isTextBox: true });
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

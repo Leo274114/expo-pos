@@ -100,6 +100,27 @@ seed[f'{P}/events/ev1/orders/g1'] = {'type': 'gift', 'ts': ts(14, 11, 20), 'day'
 seed[f'{P}/events/ev1/orders/w1'] = {'type': 'brew', 'ts': ts(14, 10, 5), 'day': '2026-11-14', 'status': 'normal', 'items': [{'skuId': 'b2', 'name': '咖啡豆・SL-34・水洗・1/2磅', 'category': '咖啡豆', 'qty': 1, 'listPrice': 700, 'price': 0}], 'rets': [], 'subtotal': 0, 'total': 0, 'money': None}
 seed[f'{P}/events/ev1/cashCounts/2026-11-14_open'] = {'day': '2026-11-14', 'kind': 'open', 'counts': {'1000': 2, '500': 4, '100': 20, '50': 10, '10': 30, '5': 10}, 'ts': ts(14, 9, 40)}
 
+# 預購單（看預購品項統計）
+def pre(i, t, lines, payType='deposit', shipped=False):
+  items = []
+  for sid, q in lines:
+    s = skuInfo[sid]
+    nm = names[s[1]] + ('・' + '・'.join(s[2]) if s[2] else '')
+    items.append({'skuId': sid, 'name': nm, 'category': cats[s[1]], 'qty': q, 'listPrice': s[3], 'price': s[3], 'pre': True})
+  tot = sum(x['price'] * x['qty'] for x in items)
+  seed[f'{P}/events/ev1/orders/p{i}'] = {'type': 'sale', 'ts': t, 'day': '2026-11-14', 'device': 'ipad01', 'status': 'normal', 'items': items, 'rets': [],
+    'subtotal': tot, 'discountAmt': 0, 'shippingFee': 100, 'total': tot + 100, 'money': {'method': 'cash', 'amount': 500, 'received': 500, 'change': 0},
+    'pre': {'payType': payType, 'paidNow': 500, 'due': tot + 100, 'shipped': shipped}}
+  seed[f'{P}/events/ev1/shipping/p{i}'] = {'name': f'客人{i}', 'phone': '0912345678', 'address': '台北市南港區經貿二路1號'}
+pre(1, ts(14, 11), [('b3', 2), ('d1', 5)])
+pre(2, ts(14, 12), [('b3', 1), ('b9', 2)])
+pre(3, ts(14, 14), [('b3', 3), ('f1', 1), ('o1', 2)])
+pre(4, ts(14, 15), [('d1', 10)], shipped=True)
+# 耗材：波爾水每天記錄
+seed[P]['supplyItems'] = [{'id': 'cup', 'name': '試飲杯', 'unit': '條'}, {'id': 'filter', 'name': '濾紙', 'unit': '包'}, {'id': 'bag', 'name': '手提袋', 'unit': '個'},
+  {'id': 'water-bor', 'name': '波爾水', 'unit': '桶', 'daily': True}, {'id': 'water-yes', 'name': '悅氏', 'unit': '桶', 'daily': False}]
+seed[f'{P}/events/ev1/supplies/water-bor'] = {'name': '波爾水', 'unit': '桶', 'isDaily': True, 'prep': 8, 'daily': {'2026-11-13': 2.5}}
+
 def run(fn):
   with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME)
@@ -115,6 +136,7 @@ def run(fn):
 
 def shot(pg, name, full=False):
   pg.wait_for_timeout(900)
+  pg.add_style_tag(content='.toasts{display:none!important}')
   pg.screenshot(path=os.path.join(OUT, name + '.jpg'), type='jpeg', quality=88, full_page=full)
   print('shot', name)
 
@@ -164,6 +186,20 @@ def ipad(pg):
   go(pg, '/admin?tab=1'); shot(pg, 'ipad_lists')
   go(pg, '/admin?tab=2'); pg.mouse.wheel(0, 640); shot(pg, 'ipad_events')
   go(pg, '/admin?tab=5'); shot(pg, 'ipad_settings')
+  # v0.29–v0.32 新畫面
+  go(pg, '/summary'); pg.select_option('.toolbar select', 'all'); pg.wait_for_timeout(1800)
+  pg.locator('h4', has_text='每天營業額').evaluate("e => e.closest('.card').scrollIntoView({block: 'start'})"); pg.mouse.wheel(0, -330); shot(pg, 'ipad_summary_all')
+  go(pg, '/analysis'); pg.wait_for_timeout(1500)
+  pg.locator('.an-totals').evaluate("e => e.scrollIntoView({block: 'start'})"); pg.mouse.wheel(0, -70); shot(pg, 'ipad_an_totals')
+  go(pg, '/shipping'); shot(pg, 'ipad_pretally')
+  go(pg, '/cash')
+  card = pg.locator('.card', has=pg.locator('h4', has_text='LINE Pay 對帳')).first
+  import re
+  amt = re.search(r'\$([\d,]+)', card.inner_text()).group(1).replace(',', '')
+  card.locator('input').first.fill(amt); card.get_by_role('button', name='儲存').click(); pg.wait_for_timeout(500)
+  pg.locator('.close-usage input').fill('2')
+  pg.locator('.close-usage h5').click()
+  pg.locator('.card.count').nth(1).evaluate("e => e.scrollIntoView({block: 'start'})"); pg.mouse.wheel(0, 260); shot(pg, 'ipad_linepay')
 
 def phone(pg):
   pg.set_viewport_size({'width': 375, 'height': 812})
