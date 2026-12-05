@@ -4,7 +4,7 @@ import { useShop } from '../store.jsx'
 import { today, soldOutTimes, preIndex, skuLabel, fmt } from '../lib/calc.js'
 import { buildSeries, hoursFor, tsAt, hmOf, mdOf, timeline, fmtAmount, eventItemTotals } from '../lib/analysis.js'
 import { sortCats } from '../lib/template.js'
-import DaySelect, { eventDays, eventOnlyDays, ALL } from '../components/DaySelect.jsx'
+import DaySelect, { defaultDay, eventDays, eventOnlyDays, ALL } from '../components/DaySelect.jsx'
 import SalesCurve from '../components/SalesCurve.jsx'
 import Help from '../components/Help.jsx'
 import { HELP } from '../lib/help.js'
@@ -16,7 +16,8 @@ const MAX_LINES = 8
 export default function Analysis() {
   const s = useShop()
   const days = eventDays(s.event)
-  const [day, setDay] = useState(days.includes(today()) ? today() : days[0])
+  const [day, setDay] = useState(() => defaultDay(s.event, true))
+  useEffect(() => { setDay(defaultDay(s.event, true)) }, [s.event?.id])
   const [view, setView] = useState('E')
   const [mode, setMode] = useState('grams')
   const store = `analysisSel:${s.shopId}`

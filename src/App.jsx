@@ -73,6 +73,7 @@ function Shell() {
   ]
   const nav = useNavigate()
   const [leaveTo, setLeaveTo] = useState(null)
+  const [pick, setPick] = useState(false)
   // 有沒儲存的資料（零錢頁）時，換頁前先問
   const guard = (to) => (e) => {
     if (!leaveGuard.msg) return
@@ -83,7 +84,9 @@ function Shell() {
     <div className="shell" style={{ '--top-bg': s.settings.themeColor || '#183d2e', '--top-fg': textOn(s.settings.themeColor || '#183d2e') }}>
       <header className="top">
         <span className="brand">{s.shop?.logo ? <img className="brand-logo" src={s.shop.logo} alt="" /> : <img className="brand-logo" src={import.meta.env.BASE_URL + 'icon.svg'} alt="" />}{s.shop?.name || '好攤'}</span>
-        <span className="event">{s.event?.name || '未選擇場次'}</span>
+        <button className={'event event-btn' + (s.viewing ? ' viewing' : '')} onClick={() => setPick(true)} title="查看其他場次">
+          {s.viewing && <em>查看中</em>}{s.event?.name || '未選擇場次'}{s.events.length > 1 && <i className="caret">▾</i>}
+        </button>
         <span className={'net ' + (online ? (s.pendingCount ? 'busy' : 'on') : 'off')} title="尚未上傳到雲端的資料筆數">
           <i />{online
             ? (s.pendingCount ? `上傳中・${s.pendingCount} 筆` : '已全部同步')
@@ -91,20 +94,27 @@ function Shell() {
         </span>
         <Link to="/help" className="qa-link" aria-label="Q&A 說明" onClick={guard('/help')}>Q&A</Link>
       </header>
+      {s.viewing && (
+        <div className="viewing-bar">
+          <span>這台正在查看「{s.event?.name}」，只能看資料，不能收銀；其他裝置不受影響</span>
+          <button className="small-btn" onClick={() => s.viewEvent(null)}>回到目前場次</button>
+        </div>
+      )}
       <main>
         <Routes>
-          <Route path="/" element={<Pos />} />
+          <Route path="/" element={s.viewing ? <ViewingOnly what="收銀" /> : <Pos />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/shipping" element={<Shipping />} />
           <Route path="/summary" element={<Summary />} />
-          <Route path="/cash" element={<Cash />} />
+          <Route path="/cash" element={s.viewing ? <ViewingOnly what="零錢點算" /> : <Cash />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/hq" element={<Hq />} />
           <Route path="/analysis" element={<Analysis />} />
           <Route path="/help" element={<Faq />} />
         </Routes>
       </main>
-      <ExpiryReminder pending={pending} />
+      {!s.viewing && <ExpiryReminder pending={pending} />}
+      {pick && <EventPicker onClose={() => setPick(false)} />}
       <nav className="bottom">
         {links.map(([to, icon, label, badge]) => (
           <NavLink key={to} to={to} end={to === '/'} onClick={guard(to)}>
@@ -122,6 +132,40 @@ function Shell() {
           <p className="big-text">{leaveGuard.msg}</p>
         </Modal>
       )}
+    </div>
+  )
+}
+
+// 查看場次：只切換這台裝置看的資料
+function EventPicker({ onClose }) {
+  const s = useShop()
+  const md = (d) => (d ? d.slice(5).replace('-', '/') : '')
+  return (
+    <Modal title="查看場次" onClose={onClose} footer={<button onClick={onClose}>關閉</button>}>
+      <p className="muted small">選舊場次只會切換<b>這台裝置</b>看的資料（總結、分析、銷售、預購單），不能收銀；其他裝置照樣在目前場次收銀。要換收銀用的場次，到「管理 → 展覽場次」按「設為目前場次」。</p>
+      <div className="event-pick">
+        {s.events.map((e) => {
+          const cur = e.id === s.currentEventId, on = e.id === s.eventId
+          return (
+            <button key={e.id} className={'event-pick-row' + (on ? ' on' : '')} onClick={() => { s.viewEvent(cur ? null : e.id); onClose() }}>
+              <span><b>{e.name}</b><small className="muted">{md(e.start)}–{md(e.end)}</small></span>
+              <span className="row gap">{cur && <span className="badge">目前場次</span>}{on && !cur && <span className="badge orange">查看中</span>}</span>
+            </button>
+          )
+        })}
+        {!s.events.length && <p className="muted">還沒有場次</p>}
+      </div>
+    </Modal>
+  )
+}
+
+function ViewingOnly({ what }) {
+  const s = useShop()
+  return (
+    <div className="card viewing-only">
+      <p className="big-text">正在查看舊場次「{s.event?.name}」</p>
+      <p className="muted">查看舊場次時不能{what}，避免記到錯的場次。</p>
+      <button className="primary" onClick={() => s.viewEvent(null)}>回到目前場次</button>
     </div>
   )
 }

@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useShop, useUi } from '../store.jsx'
 import { fmt, today, summarize, countTotal, expectedCash, skuLabel, soldOutTimes, timeOf } from '../lib/calc.js'
 import { exportEventExcel } from '../lib/excel.js'
-import DaySelect, { eventDays, eventOnlyDays, ALL } from '../components/DaySelect.jsx'
+import DaySelect, { defaultDay, eventDays, eventOnlyDays, ALL } from '../components/DaySelect.jsx'
 import BarChart from '../components/BarChart.jsx'
 import LineChart from '../components/LineChart.jsx'
 import InView from '../components/InView.jsx'
@@ -19,7 +19,9 @@ export default function Summary() {
   const s = useShop()
   const ui = useUi()
   useStickTop()
-  const [day, setDay] = useState(today())
+  const [day, setDay] = useState(() => defaultDay(s.event, true))
+  // 換場次（例：查看舊場次）時，日期跟著換到那一場
+  useEffect(() => { setDay(defaultDay(s.event, true)) }, [s.event?.id])
   const [scopeRaw, setScope] = useState('day')
   // 上方功能捷徑：點了只顯示那一區（記在裝置上）
   const [sec, setSecRaw] = useState(() => { try { return localStorage.getItem('summary-sec') || 'all' } catch { return 'all' } })

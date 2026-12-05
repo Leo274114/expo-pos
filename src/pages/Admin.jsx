@@ -575,6 +575,7 @@ function EventsTab() {
     const b = writeBatch(db)
     b.set(doc(db, s.shopPath, 'events', id), { ...data, createdAt: Date.now() })
     b.set(doc(db, s.shopPath), { currentEventId: id }, { merge: true })
+    s.viewEvent(null) // 新場次＝目前場次，這台也回到目前場次
     return b
   }
   const useExpo = (x) => {
@@ -676,8 +677,9 @@ function EventsTab() {
     }
     const b = writeBatch(db)
     b.delete(doc(db, s.shopPath, 'events', e.id))
-    if (s.eventId === e.id) b.set(doc(db, s.shopPath), { currentEventId: null }, { merge: true })
+    if (s.currentEventId === e.id) b.set(doc(db, s.shopPath), { currentEventId: null }, { merge: true })
     await b.commit()
+    if (s.viewing && s.eventId === e.id) s.viewEvent(null)
     toast(`已刪除 ${n} 筆資料`)
   }
 
@@ -687,10 +689,15 @@ function EventsTab() {
         const del = s.deleteAfterOf(e)
         const expired = del && today() >= del
         return (
-          <div key={e.id} className={'card' + (e.id === s.eventId ? ' current' : '')}>
-            <div className="row between">
-              <b>{e.name}{e.id === s.eventId && <span className="badge">目前場次</span>}</b>
-              {e.id !== s.eventId && <button onClick={() => setCurrent(e.id)}>設為目前場次</button>}
+          <div key={e.id} className={'card' + (e.id === s.currentEventId ? ' current' : '')}>
+            <div className="row between wrap">
+              <b>{e.name}{e.id === s.currentEventId && <span className="badge">目前場次</span>}{s.viewing && e.id === s.eventId && <span className="badge orange">這台查看中</span>}</b>
+              {e.id !== s.currentEventId && (
+                <span className="row gap">
+                  {e.id !== s.eventId && <button onClick={() => s.viewEvent(e.id)}>只在這台查看</button>}
+                  <button onClick={() => { setCurrent(e.id); s.viewEvent(null) }}>設為目前場次</button>
+                </span>
+              )}
             </div>
             <div className="row gap">
               <label>開始<input type="date" value={e.start} onChange={(x) => saveEv(e, { start: x.target.value })} /></label>
@@ -722,7 +729,7 @@ function EventsTab() {
                 </p>
               )
             })()}
-            <button className="danger" onClick={() => wipe(e)}>刪除此場次資料</button>
+            {!s.isAdmin && <button className="danger" onClick={() => wipe(e)}>刪除此場次資料</button>}
           </div>
         )
       })}

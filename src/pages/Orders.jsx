@@ -1,15 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { doc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { useShop, useCarts, commit } from '../store.jsx'
 import { fmt, timeOf, today, returnedMap, refundUnit, TYPE_LABEL, METHOD_LABEL, PAY_TYPE_LABEL, enabledMethods } from '../lib/calc.js'
-import DaySelect from '../components/DaySelect.jsx'
+import DaySelect, { defaultDay } from '../components/DaySelect.jsx'
 import Modal from '../components/Modal.jsx'
 
 export default function Orders() {
   const s = useShop()
-  const [day, setDay] = useState(today())
+  const [day, setDay] = useState(() => defaultDay(s.event, false))
+  // 換場次（例：查看舊場次）時，日期跟著換到那一場
+  useEffect(() => { setDay(defaultDay(s.event, false)) }, [s.event?.id])
   const [filter, setFilter] = useState('all')
   const [pay, setPay] = useState('all') // 付款方式篩選
   const [retFor, setRetFor] = useState(null)

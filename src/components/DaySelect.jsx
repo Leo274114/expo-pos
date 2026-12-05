@@ -7,6 +7,13 @@ export function eventDays(event) {
   return days.sort()
 }
 
+// 預設日期：今天在展期內就看今天；不在（看舊場次或展覽已結束）就看整個展期，不能選整個展期時看最後一天
+export function defaultDay(event, allowAll) {
+  const t = today()
+  if (!event?.start || !event?.end || (t >= event.start && t <= event.end)) return t
+  return allowAll ? 'all' : t > event.end ? event.end : event.start
+}
+
 // 選「整個展期」時 value ＝ 'all'（要傳 allowAll 才會出現）
 export const ALL = 'all'
 export const eventOnlyDays = (event) => daysBetween(event?.start, event?.end)

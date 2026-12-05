@@ -117,7 +117,20 @@ export function ShopProvider({ children }) {
     return () => unsubs.forEach((u) => u())
   }, [shopPath])
 
-  const eventId = shop?.currentEventId || null
+  // 查看場次：只改這台裝置看的場次（存在 localStorage），其他裝置照樣在目前場次收銀
+  const currentEventId = shop?.currentEventId || null
+  const viewKey = shopId ? `view-event:${shopId}` : null
+  const [viewId, setViewId] = useState(null)
+  useEffect(() => {
+    try { setViewId(viewKey ? localStorage.getItem(viewKey) : null) } catch { setViewId(null) }
+  }, [viewKey])
+  const viewEvent = (id) => {
+    const v = id && id !== currentEventId ? id : null
+    try { if (v) localStorage.setItem(viewKey, v); else localStorage.removeItem(viewKey) } catch { /* 忽略 */ }
+    setViewId(v)
+  }
+  const viewing = !!(viewId && viewId !== currentEventId && events.some((e) => e.id === viewId))
+  const eventId = viewing ? viewId : currentEventId
   const eventPath = shopPath && eventId ? `${shopPath}/events/${eventId}` : null
 
   // 展覽場次層
@@ -160,6 +173,7 @@ export function ShopProvider({ children }) {
     const supplyItems = mergeSupplies(shop?.supplyItems, shop?.supplyRemoved)
     return {
       user, isAdmin, shop, shopId, shopPath, settings, optionLists, products, skus, events, notes, event, eventId, eventPath,
+      currentEventId, viewing, viewEvent,
       productById, skuById, labelOf, stock, loaded, ...ev, supplyItems,
       pendingCount: Object.values(pend).reduce((a, b) => a + b, 0),
       pendingOrders: pend.orders || 0,
@@ -175,7 +189,7 @@ export function ShopProvider({ children }) {
       // 系統管理者自己的攤位：資料永久保留，不算到期
       deleteAfterOf: (e) => (isAdmin ? null : e?.end ? addDays(e.end, 14) : null)
     }
-  }, [user, isAdmin, shop, shopId, shopPath, optionLists, products, skus, events, notes, eventId, eventPath, ev, loaded, pend])
+  }, [user, isAdmin, shop, shopId, shopPath, optionLists, products, skus, events, notes, eventId, eventPath, ev, loaded, pend, currentEventId, viewing, viewKey])
 
   return <ShopCtx.Provider value={value}>{children}</ShopCtx.Provider>
 }
