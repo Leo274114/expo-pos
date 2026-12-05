@@ -697,9 +697,11 @@ function EventsTab() {
               <label>結束<input type="date" value={e.end} onChange={(x) => saveEv(e, { end: x.target.value })} /></label>
             </div>
             <HoursEditor value={e.hours} start={e.start} end={e.end} onChange={(hours) => saveEv(e, { hours })} />
-            <p className={expired ? 'warn' : 'muted'}>
-              資料保留至 {del}（展覽結束後 14 天）{expired && '：已到期，請下載 Excel 後刪除'}
-            </p>
+            {del ? (
+              <p className={expired ? 'warn' : 'muted'}>
+                資料保留至 {del}（展覽結束後 14 天）{expired && '：已到期，請下載 Excel 後刪除'}
+              </p>
+            ) : <p className="muted">系統管理者帳號：資料永久保留，不會被清除</p>}
             {(() => {
               const x = e.expoId && (expos || []).find((y) => y.id === e.expoId)
               if (!e.expoId && expos && e.end >= today()) {
@@ -995,7 +997,7 @@ function DataTab() {
       {s.event ? (
         <>
           <p>場次：{s.event.name}（{s.event.start} ～ {s.event.end}）</p>
-          <p className="muted">資料保留至 {del}，請於期限內下載。</p>
+          <p className="muted">{del ? `資料保留至 ${del}，請於期限內下載。` : '系統管理者帳號：資料永久保留。'}</p>
           <p className={s.event.downloadedAt ? 'pos small' : 'muted small'}>{s.event.downloadedAt ? `✓ 上次下載：${new Date(s.event.downloadedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}（下載後浩子那邊會顯示已備份）` : '這個場次還沒下載過 Excel'}</p>
           <p className="muted small">電腦用 Chrome／Edge 會跳出視窗讓你選存放的資料夾；其他瀏覽器會存到「下載」資料夾。</p>
           {pending > 0 && <p className="warn">還有 {pending} 筆預購未出貨，收件資料在「預購單」工作表。</p>}

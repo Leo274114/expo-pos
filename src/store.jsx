@@ -172,7 +172,8 @@ export function ShopProvider({ children }) {
         b.set(doc(db, shopPath), { settings: { ...settings, ...patch } }, { merge: true })
         commit(b)
       },
-      deleteAfterOf: (e) => (e?.end ? addDays(e.end, 14) : null)
+      // 系統管理者自己的攤位：資料永久保留，不算到期
+      deleteAfterOf: (e) => (isAdmin ? null : e?.end ? addDays(e.end, 14) : null)
     }
   }, [user, isAdmin, shop, shopId, shopPath, optionLists, products, skus, events, notes, eventId, eventPath, ev, loaded, pend])
 

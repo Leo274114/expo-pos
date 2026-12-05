@@ -141,6 +141,7 @@ function ExpiryReminder({ pending }) {
   const key = `expiry-remind:${s.shopId}:${e?.id}`
   const [open, setOpen] = useState(() => {
     if (!ended || (!notDl && !pending && !expired)) return false
+    if (!del && !pending) return false // 系統管理者：資料永久保留，只在有未出貨預購時提醒
     try { return localStorage.getItem(key) !== d } catch { return true }
   })
   if (!open) return null
@@ -155,9 +156,9 @@ function ExpiryReminder({ pending }) {
       </>}>
       <p className="big-text">「{e.name}」已於 {e.end} 結束</p>
       <p className={expired ? 'warn' : ''}>
-        {expired ? `資料保留至 ${del}，已到期，隨時可能被刪除。` : `資料保留至 ${del}（還有 ${daysLeft} 天），到期後刪除、不另行通知。`}
+        {!del ? '系統管理者帳號：資料永久保留。' : expired ? `資料保留至 ${del}，已到期，隨時可能被刪除。` : `資料保留至 ${del}（還有 ${daysLeft} 天），到期後刪除、不另行通知。`}
       </p>
-      {pending > 0 && <p className="warn">還有 {pending} 筆預購未出貨，收件資料到期後也會一起刪除，請先出貨或抄下。</p>}
+      {pending > 0 && <p className="warn">還有 {pending} 筆預購未出貨{del ? '，收件資料到期後也會一起刪除，請先出貨或抄下' : ''}。</p>}
       <p className="muted">{notDl ? '這個場次還沒下載過 Excel，也還沒上傳 Google 雲端。' : `上次下載：${new Date(dl).toLocaleString('zh-TW', { hour12: false })}。`}也可以到「管理 → 資料下載」上傳 Google 雲端。</p>
     </Modal>
   )
